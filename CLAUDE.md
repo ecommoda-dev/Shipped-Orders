@@ -129,7 +129,7 @@ created_at:>='<بداية 01/04/2026 بتوقيت القاهرة>'     ← ال�
     (بيكمّل صفحات لحد `AGREEMENTS_MAX_PAGES`) · `ProductSale { lineItem { id } }` إلزامي (#66895) · دفتر ناقص **مايتصنّفش** (`null`).
   - 🔴 فشل التمريرة دي **ما بيوقّعش الطابور** — `returnKindError` في الرد والنوع `null` (الواجهة بترجع للتسمية العامة).
   - ⚠️ **التكلفة مش مقيسة بعد الإضافة** (`QUEUE_PAGE_SIZE` لسه 40 زي `In-Return-Orders` بنفس شكل الاستعلام) — راجع `queryCost` (`op: 'cycleTypes'`) أول فتح قبل أي تكبير.
-  - ⚠️ `readCycleTypes()` نسخة من المهارة بالحرف — أي تعديل عليها يتعمل في `In-Return-Orders` في نفس التمريرة (درس R1).
+  - ⚠️ `readCycleTypes()` نسخة من المهارة بالحرف — أي تعديل عليها يتعمل في `In-Return-Orders` **و`Ready-Orders` (من 1.5.0)** في نفس التمريرة (درس R1). الفحص: `bash docs/cycle-types-twin-check.sh` في ريبو `Delivery-COD-Operations-Center`.
 - ⚠️ **الشكل ده عقد**: `dcoShapeRow` و`dcoFlags` و`dcoCod` في الـ shell بيقروا
   المفاتيح دي **بالاسم**. تغيير اسم مفتاح هنا = عمود بيرجع `—` على كل صف
   **بلا أي خطأ في الكونسول**.
