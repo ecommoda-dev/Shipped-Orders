@@ -3,8 +3,8 @@
 // Worker: shipped-orders-worker — EcomModa
 // Tool:   طابور الأوردرات المشحونة (Shipped Orders)
 //
-// skills: worker-builder v3.3.0 · constants v2.6.0 · order-lifecycle v1.11.1
-//         · shopify-graphql-helper v1.1.0 · html-builder v6.6.0 — 24-11-2026
+// skills: worker-builder v3.3.0 · constants v6.5.0 · order-lifecycle v1.11.1
+//         · shopify-graphql-helper v3.4.0 · html-builder v6.6.0 — 27-12-2026
 //
 // 🔴 الأداة دي **مالهاش واجهة مستقلة** — الواجهة الوحيدة هي `shipped-orders.html`
 //    جوّه `Delivery-COD-Operations-Center`. الريبو ده Worker وبس، بنفس سابقة
@@ -24,7 +24,8 @@
 //       بيفترقوا مع أول تعديل (درس R1 · v1.11.0 في هب المخزن: الرئيسية قالت
 //       «بوسطة ٦٦» والصفحة فتحت على ٦).
 // ══════════════════════════════════════════════════════════════
-const WORKER_VERSION = '1.3.0';   // 1.3.0: «تاريخ الطلب [S2]» (returnRequestedAt…) + returnKind/returnFlags من دفتر agreements (order-lifecycle v1.11.1 · §2-D)
+const WORKER_VERSION = '1.4.0';   // 1.4.0: Shopify Admin API 2026-01 → 2026-10 (رقم الإصدار بس — 4 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية · صفر تغيير منطق)
+// 1.3.0: «تاريخ الطلب [S2]» (returnRequestedAt…) + returnKind/returnFlags من دفتر agreements (order-lifecycle v1.11.1 · §2-D)
 const TOOL_LABEL     = 'shipped_orders';   // للتعريف في `diag` بس — **مش** قيمة `tool` في D1
 
 // ══════════════════════════════════════════════════════════════
@@ -97,7 +98,7 @@ const QUEUE_MAX_PAGES = 20;
 //    بقاعدتين.
 const QUEUE_MIN_CREATED_DAY = '2026-04-01';
 
-const SHOPIFY_API_VERSION = '2026-01';   // `ecommoda-constants` §1 — صريح دايمًا
+const SHOPIFY_API_VERSION = '2026-10';   // `ecommoda-constants` §1 — صريح دايمًا
 
 // ══════════════════════════════════════════════════════════════
 // §CORS — Option B (قايمة صارمة)

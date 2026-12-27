@@ -2,14 +2,14 @@
 
 # طابور الأوردرات المشحونة — Shipped Orders (`Shipped-Orders`)
 
-![version](https://img.shields.io/badge/worker-v1.3.0-blue)
+![version](https://img.shields.io/badge/worker-v1.4.0-blue)
 
 **بتعمل إيه:** بترجّع الأوردرات اللي حالتها **`Shipped`** — يعني خرجت
 و**محدش سجّل لها نتيجة نهائية** (`Delivered` / `Returned`) لسه، في الشحنة
 الأصلية (`custom.manual_status`) أو دورة الاستبدال/الاسترجاع
 (`custom.status_2_r_e`).
 **مين بيستخدمها:** الشحن والتحصيل
-**الإصدار:** `1.3.0` (`WORKER_VERSION` في `index.js`)
+**الإصدار:** `1.4.0` (`WORKER_VERSION` في `index.js`)
 
 > 🔴 **الريبو ده Worker وبس — مفيش واجهة هنا ومفيش نسخة مستقلة** (قرار أحمد
 > 15-09-2026، بنفس سابقة `Package-Transfer-To-Office`). الواجهة الوحيدة هي
@@ -292,15 +292,17 @@ node docs/queues-check.mjs      # ٨٠ بند للهب كله
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-worker-builder | **v3.3.0** |
-| ecommoda-constants | **v2.6.0** |
+| ecommoda-constants | **v6.5.0** (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | **v1.11.1** (`returnKind`/`returnFlags` من الدفتر فقط — باقي الملف على v1.8.0) |
-| shopify-graphql-helper | **v1.1.0** |
+| shopify-graphql-helper | **v3.4.0** (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
 | ecommoda-html-builder | **v6.6.0** |
 
-آخر مطابقة: 24-11-2026 · الـ Worker `1.3.0`
+آخر مطابقة: 27-12-2026 · الـ Worker `1.4.0` (سطري constants + shopify-graphql-helper بس — ترقية Shopify Admin API لـ `2026-10`؛ 4 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية. باقي البصمة على 24-11-2026)
 🔴 معلّقة: **تسجيل مجموعة `delivery_cod_ops` في `ecommoda-constants`**
 
 ---
+
+آخر تحديث: 27-12-2026 — `1.4.0` (Shopify Admin API `2026-01` → `2026-10` — رقم الإصدار بس، صفر تغيير منطق. `shipped.min` ما اترفعش.)
 
 آخر تحديث: 24-11-2026 — `1.3.0` (**«تاريخ الطلب [S2]» + نوع الدورة (استبدال/استرجاع) من دفتر `order.agreements`** على `order-lifecycle` v1.11.1 · قاعدة 8 — طلب أحمد. حقول جديدة في رد `get_shipped_queue`: `returnRequestedAt` · `returnName` · `returnStatus` · `returnCycles` · `returnKind` · `returnFlags` + `returnKindError` و`queryCost` · وبند `read_returns` في `diag`. الهب `shipped.min` بقى `1.3.0` (v2.11.0) — **انشر الـ Worker قبل الصفحة** وأضف `read_returns` على الـ Custom App. ما اتجرّبش على شوبيفاي حقيقية، والتكلفة مش مقيسة.)
 `1.2.0` (**`address1`/`address2` في رد `get_shipped_queue`** — طلب أحمد: عمود «العنوان» في `Shipped-Orders.html` بالهب (بعد المندوب). سكالرين جوّه `shippingAddress` الموجود = صفر زيادة في تكلفة الاستعلام. الهب `shipped.min` بقى `1.2.0` — **انشر الـ Worker قبل الصفحة**)
