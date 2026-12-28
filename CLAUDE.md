@@ -2,14 +2,14 @@
 
 # طابور الأوردرات المشحونة — Shipped Orders (`Shipped-Orders`)
 
-![version](https://img.shields.io/badge/worker-v1.4.0-blue)
+![version](https://img.shields.io/badge/worker-v1.5.0-blue)
 
 **بتعمل إيه:** بترجّع الأوردرات اللي حالتها **`Shipped`** — يعني خرجت
 و**محدش سجّل لها نتيجة نهائية** (`Delivered` / `Returned`) لسه، في الشحنة
 الأصلية (`custom.manual_status`) أو دورة الاستبدال/الاسترجاع
 (`custom.status_2_r_e`).
 **مين بيستخدمها:** الشحن والتحصيل
-**الإصدار:** `1.4.0` (`WORKER_VERSION` في `index.js`)
+**الإصدار:** `1.5.0` (`WORKER_VERSION` في `index.js`)
 
 > 🔴 **الريبو ده Worker وبس — مفيش واجهة هنا ومفيش نسخة مستقلة** (قرار أحمد
 > 15-09-2026، بنفس سابقة `Package-Transfer-To-Office`). الواجهة الوحيدة هي
@@ -38,7 +38,7 @@ D1         : ❌ الأداة مابتلمسش السجل
 | `action` | Method | بيعمل إيه |
 |---|---|---|
 | `get_config` | GET | `WORKER_VERSION` — الواجهة بتقارنه بـ`min` |
-| `diag` | GET | فحص ذاتي بلا كتابة — **مصفوفة `[{ ok, label, detail, hint }]`** |
+| `diag` | GET | فحص ذاتي بلا كتابة — **مصفوفة `[{ ok, label, detail, hint }]`** · من `1.5.0` فيها سطرين `تطبيق شوبيفاي (Custom App)` و`شوبيفاي API version` (المطلوب · الفعلي من هيدر `X-Shopify-API-Version`) |
 | **`get_shipped_queue`** | GET | أوردرات `Shipped` (الماكينتين) بحقولها الخام — **من `01/04/2026` وطالع** (من `1.1.0`) |
 
 > 🔴 **انحراف مقصود ومكتوب:** مفيش `check_employee`/`register_pin`/
@@ -291,16 +291,18 @@ node docs/queues-check.mjs      # ٨٠ بند للهب كله
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | **v3.3.0** |
+| ecommoda-worker-builder | **v4.6.1** |
 | ecommoda-constants | **v6.5.0** (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | **v1.11.1** (`returnKind`/`returnFlags` من الدفتر فقط — باقي الملف على v1.8.0) |
 | shopify-graphql-helper | **v3.4.0** (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
 | ecommoda-html-builder | **v6.6.0** |
 
-آخر مطابقة: 27-12-2026 · الـ Worker `1.4.0` (سطري constants + shopify-graphql-helper بس — ترقية Shopify Admin API لـ `2026-10`؛ 4 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية. باقي البصمة على 24-11-2026)
+آخر مطابقة: 28-12-2026 · الـ Worker `1.5.0` (سطر worker-builder بس — v4.6.1: OAuth retry + سطري diag؛ باقي الصفوف زي ما هي) · قبلها 27-12-2026 · `1.4.0` (سطري constants + shopify-graphql-helper بس — ترقية Shopify Admin API لـ `2026-10`؛ 4 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية. باقي البصمة على 24-11-2026)
 🔴 معلّقة: **تسجيل مجموعة `delivery_cod_ops` في `ecommoda-constants`**
 
 ---
+
+آخر تحديث: 28-12-2026 — `1.5.0` (worker-builder v4.6.1: `getAccessToken` بإعادة محاولة `OAUTH_MAX_ATTEMPTS = 3` · سطرين جداد في `diag` — اسم الـ Custom App والـ API version المطلوب مقابل الفعلي — من نفس ثابت `SHOPIFY_API_VERSION`. صفر تغيير في رد `get_shipped_queue`، و`shipped.min` ما اترفعش.)
 
 آخر تحديث: 27-12-2026 — `1.4.0` (Shopify Admin API `2026-01` → `2026-10` — رقم الإصدار بس، صفر تغيير منطق. `shipped.min` ما اترفعش.)
 

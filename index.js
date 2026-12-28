@@ -3,8 +3,8 @@
 // Worker: shipped-orders-worker — EcomModa
 // Tool:   طابور الأوردرات المشحونة (Shipped Orders)
 //
-// skills: worker-builder v3.3.0 · constants v6.5.0 · order-lifecycle v1.11.1
-//         · shopify-graphql-helper v3.4.0 · html-builder v6.6.0 — 27-12-2026
+// skills: worker-builder v4.6.1 · constants v6.5.0 · order-lifecycle v1.11.1
+//         · shopify-graphql-helper v3.4.0 · html-builder v6.6.0 — 28-12-2026
 //
 // 🔴 الأداة دي **مالهاش واجهة مستقلة** — الواجهة الوحيدة هي `shipped-orders.html`
 //    جوّه `Delivery-COD-Operations-Center`. الريبو ده Worker وبس، بنفس سابقة
@@ -24,7 +24,8 @@
 //       بيفترقوا مع أول تعديل (درس R1 · v1.11.0 في هب المخزن: الرئيسية قالت
 //       «بوسطة ٦٦» والصفحة فتحت على ٦).
 // ══════════════════════════════════════════════════════════════
-const WORKER_VERSION = '1.4.0';   // 1.4.0: Shopify Admin API 2026-01 → 2026-10 (رقم الإصدار بس — 4 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية · صفر تغيير منطق)
+const WORKER_VERSION = '1.5.0';   // 1.5.0: worker-builder v4.6.1 — getAccessToken بـ OAUTH_MAX_ATTEMPTS=3 (⑯ ②) + سطرين diag: Custom App و API version المطلوب·الفعلي (⑨) · صفر تغيير في الطابور
+// 1.4.0: Shopify Admin API 2026-01 → 2026-10 (رقم الإصدار بس — 4 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية · صفر تغيير منطق)
 // 1.3.0: «تاريخ الطلب [S2]» (returnRequestedAt…) + returnKind/returnFlags من دفتر agreements (order-lifecycle v1.11.1 · §2-D)
 const TOOL_LABEL     = 'shipped_orders';   // للتعريف في `diag` بس — **مش** قيمة `tool` في D1
 
@@ -213,23 +214,43 @@ async function secretFingerprint(secret) {
 // ══════════════════════════════════════════════════════════════
 // §SHOPIFY
 // ══════════════════════════════════════════════════════════════
+// ⚠️ التوكن مشترك بين كل Workers الستاك (نفس الـ Custom App) — ومعاه نفس
+//    ميزانية تكلفة GraphQL. فشل OAuth عابر لازم يتعافى بدل ما يتحوّل لفشل
+//    كامل في الشاشة اللي بتحمّل أكتر من Worker بالتوازي. → worker-builder Step 5A ⑯ ②
+const OAUTH_MAX_ATTEMPTS = 3;
+
 async function getAccessToken(env) {
-  const resp = await fetch(
-    `https://${env.SHOP_DOMAIN}/admin/oauth/access_token`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        client_id:     env.CLIENT_ID,
-        client_secret: env.CLIENT_SECRET,
-        grant_type:    'client_credentials',
-      }),
+  let lastErr = null;
+  for (let attempt = 1; attempt <= OAUTH_MAX_ATTEMPTS; attempt++) {
+    try {
+      const resp = await fetch(
+        `https://${env.SHOP_DOMAIN}/admin/oauth/access_token`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client_id:     env.CLIENT_ID,
+            client_secret: env.CLIENT_SECRET,
+            grant_type:    'client_credentials',
+          }),
+        }
+      );
+      if (!resp.ok) {
+        const retriable = resp.status === 429 || resp.status >= 500;
+        lastErr = new Error(`OAuth failed: ${resp.status}`);
+        if (retriable && attempt < OAUTH_MAX_ATTEMPTS) { await new Promise(r => setTimeout(r, 700 * attempt)); continue; }
+        throw lastErr;
+      }
+      const data = await resp.json();
+      if (!data.access_token) throw new Error('No access_token in response');
+      return data.access_token;
+    } catch (e) {
+      lastErr = e;
+      if (attempt < OAUTH_MAX_ATTEMPTS) { await new Promise(r => setTimeout(r, 400 * attempt)); continue; }
+      throw lastErr;
     }
-  );
-  if (!resp.ok) throw new Error(`OAuth failed: ${resp.status}`);
-  const data = await resp.json();
-  if (!data.access_token) throw new Error('No access_token in response');
-  return data.access_token;
+  }
+  throw lastErr || new Error('OAuth: فشل غير معروف');
 }
 
 // ─── §SHOPIFY::shopifyGQL — العقد الإلزامي، منسوخة كما هي ───
@@ -291,6 +312,37 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify',
     return data;
   }
   throw lastErr || new Error(`${opName}: فشل غير معروف`);
+}
+
+// ─── §DIAG::shopifyApp — سطرين إلزاميين في `?action=diag` (worker-builder Step 5A ⑨) ───
+// ① أنهي Custom App الـ Worker واخد منه صلاحياته ② الإصدار المطلوب ↔ اللي شوبيفاي نفّذت بيه فعلًا.
+// مستقلة بنداءها: مابتحتاجش تعديل في `shopifyGQL`، ومابترميش — الفشل سطر أحمر لوحده.
+// منسوخة كما هي من `templates/worker-skeleton.js` — والإصدار من نفس ثابت `SHOPIFY_API_VERSION`.
+async function diagShopifyApp(env, token, apiVersion) {
+  const A = 'تطبيق شوبيفاي (Custom App)', V = 'شوبيفاي API version';
+  try {
+    const resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/${apiVersion}/graphql.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
+      body: JSON.stringify({ query: '{ currentAppInstallation { app { title apiKey } } }' }),
+    });
+    const served = resp.headers.get('X-Shopify-API-Version');
+    const version = {
+      ok: served === apiVersion, label: V,
+      detail: served
+        ? `المطلوب ${apiVersion} · الفعلي ${served}` + (served === apiVersion ? '' : ' — الأداة شغّالة على إصدار غير المكتوب في الكود')
+        : `المطلوب ${apiVersion} · شوبيفاي ما رجّعتش الهيدر X-Shopify-API-Version`,
+    };
+    const data = await resp.json().catch(() => null);
+    const app = data?.data?.currentAppInstallation?.app;
+    const why = data?.errors?.map?.(e => e.message).join(' | ') || `HTTP ${resp.status}`;
+    return [
+      { ok: !!app?.title, label: A, detail: app?.title ? `${app.title} · Client ID ${app.apiKey}` : `تعذّر — ${why}` },
+      version,
+    ];
+  } catch (e) {
+    return [{ ok: false, label: A, detail: e.message }, { ok: false, label: V, detail: `المطلوب ${apiVersion} · ${e.message}` }];
+  }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -713,6 +765,11 @@ async function handleDiag(env, request) {
     const token = await getAccessToken(env);
     const data  = await shopifyGQL(env, token, DIAG_QUERY, {}, 'diag');
     push(true, 'OAuth شوبيفاي', `التوكن اتجاب بنجاح · المتجر: ${data.data?.shop?.name || '—'}`);
+
+    // 🔴 سطرين إلزاميين (worker-builder v4.6.0 · Step 5A ⑨): اسم الـ Custom App،
+    //    والإصدار المطلوب ↔ الفعلي من هيدر `X-Shopify-API-Version`. نفس ثابت
+    //    `SHOPIFY_API_VERSION` اللي `shopifyGQL` بتستخدمه. الدالة مابترميش.
+    checks.push(...await diagShopifyApp(env, token, SHOPIFY_API_VERSION));
 
     const scopes = (data.data?.currentAppInstallation?.accessScopes || []).map(s => s.handle);
     const canRead = scopes.includes('read_orders') || scopes.includes('write_orders');
