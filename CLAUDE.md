@@ -295,7 +295,7 @@ node docs/queues-check.mjs      # ٨٠ بند للهب كله
 | ecommoda-constants | **v6.5.0** (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | **v1.11.1** (`returnKind`/`returnFlags` من الدفتر فقط — باقي الملف على v1.8.0) |
 | shopify-graphql-helper | **v3.4.0** (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
-| ecommoda-html-builder | **v6.6.0** |
+| ecommoda-html-builder | **v10.7.0** — صفحة `Shipped-Orders.html` في هب `Delivery-COD-Operations-Center` (متولّدة من `docs/build-pages.py`) · مراجعة 28-12-2026 · ⏸️ **ماعدا محرّك الجدول (EcoTable) لجدول الطابور** — مانع مكتوب في المولّد: الطوابير التلاتة (الجاهز · المشحون · في طريق الرجوع) بتتنقل مع بعض في تمريرة واحدة (درس R1) |
 
 آخر مطابقة: 28-12-2026 · الـ Worker `1.5.0` (سطر worker-builder بس — v4.6.1: OAuth retry + سطري diag؛ باقي الصفوف زي ما هي) · قبلها 27-12-2026 · `1.4.0` (سطري constants + shopify-graphql-helper بس — ترقية Shopify Admin API لـ `2026-10`؛ 4 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية. باقي البصمة على 24-11-2026)
 🔴 معلّقة: **تسجيل مجموعة `delivery_cod_ops` في `ecommoda-constants`**
